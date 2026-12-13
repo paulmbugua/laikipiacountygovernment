@@ -1,0 +1,12 @@
+*.md
+*.txt
+.ddev
+docker-compose.yml
+fly*.toml
+.git
+.gitignore
+.gitattributes
+package.json
+package-lock.json
+.railway
+.railwayignore
