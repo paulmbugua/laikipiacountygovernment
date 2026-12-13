@@ -1,0 +1,215 @@
+<?php
+
+/**
+ * Creates the first structured portal model.
+ */
+function laikipia_foundation_update_10001(): string {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $field_storage = $entity_type_manager->getStorage('field_storage_config');
+  $field_config = $entity_type_manager->getStorage('field_config');
+
+  $types = [
+    'department' => [
+      'label' => 'Department',
+      'fields' => [
+        'field_mandate' => ['type' => 'text_long', 'label' => 'Mandate'],
+        'field_services_summary' => ['type' => 'text_long', 'label' => 'Services summary'],
+        'field_contact_email' => ['type' => 'email', 'label' => 'Verified contact email'],
+        'field_source_url' => ['type' => 'link', 'label' => 'Authoritative source'],
+        'field_verified_on' => ['type' => 'datetime', 'label' => 'Verified on'],
+      ],
+    ],
+    'citizen_service' => [
+      'label' => 'Citizen Service',
+      'fields' => [
+        'field_service_summary' => ['type' => 'text_long', 'label' => 'Service summary'],
+        'field_requirements' => ['type' => 'text_long', 'label' => 'Requirements'],
+        'field_application_process' => ['type' => 'text_long', 'label' => 'Application process'],
+        'field_official_url' => ['type' => 'link', 'label' => 'Official service URL'],
+        'field_responsible_department' => ['type' => 'entity_reference', 'label' => 'Responsible department', 'settings' => ['target_type' => 'node', 'handler' => 'default', 'handler_settings' => ['target_bundles' => ['department' => 'department']]]],
+        'field_verified_on' => ['type' => 'datetime', 'label' => 'Verified on'],
+      ],
+    ],
+    'tender' => [
+      'label' => 'Tender',
+      'fields' => [
+        'field_reference_number' => ['type' => 'string', 'label' => 'Reference number'],
+        'field_issuing_department' => ['type' => 'entity_reference', 'label' => 'Issuing department', 'settings' => ['target_type' => 'node', 'handler' => 'default', 'handler_settings' => ['target_bundles' => ['department' => 'department']]]],
+        'field_issue_date' => ['type' => 'datetime', 'label' => 'Issue date'],
+        'field_closing_date' => ['type' => 'datetime', 'label' => 'Closing date'],
+        'field_tender_document' => ['type' => 'file', 'label' => 'Tender document', 'settings' => ['uri_scheme' => 'private', 'file_directory' => 'tenders']],
+        'field_source_url' => ['type' => 'link', 'label' => 'Authoritative source'],
+        'field_verified_on' => ['type' => 'datetime', 'label' => 'Verified on'],
+      ],
+    ],
+    'project' => [
+      'label' => 'Development Project',
+      'fields' => [
+        'field_project_summary' => ['type' => 'text_long', 'label' => 'Project summary'],
+        'field_sector' => ['type' => 'string', 'label' => 'Sector'],
+        'field_location' => ['type' => 'string', 'label' => 'Location'],
+        'field_progress_note' => ['type' => 'text_long', 'label' => 'Progress note'],
+        'field_department' => ['type' => 'entity_reference', 'label' => 'Lead department', 'settings' => ['target_type' => 'node', 'handler' => 'default', 'handler_settings' => ['target_bundles' => ['department' => 'department']]]],
+        'field_source_url' => ['type' => 'link', 'label' => 'Authoritative source'],
+        'field_verified_on' => ['type' => 'datetime', 'label' => 'Verified on'],
+      ],
+    ],
+  ];
+
+  foreach ($types as $machine_name => $definition) {
+    $type = $entity_type_manager->getStorage('node_type')->load($machine_name);
+    if (!$type) {
+      $type = $entity_type_manager->getStorage('node_type')->create([
+        'type' => $machine_name,
+        'name' => $definition['label'],
+        'description' => 'Structured, revisionable content for the Laikipia portal.',
+        'new_revision' => TRUE,
+      ]);
+      $type->save();
+    }
+    foreach ($definition['fields'] as $field_name => $field) {
+      if (!$field_storage->load('node.' . $field_name)) {
+        $storage_values = [
+          'field_name' => $field_name,
+          'entity_type' => 'node',
+          'type' => $field['type'],
+          'cardinality' => 1,
+        ];
+        if (!empty($field['settings'])) {
+          $storage_values['settings'] = $field['settings'];
+        }
+        $field_storage->create($storage_values)->save();
+      }
+      if (!$field_config->load($field_name . '.node.' . $machine_name)) {
+        $field_config->create([
+          'field_name' => $field_name,
+          'entity_type' => 'node',
+          'bundle' => $machine_name,
+          'label' => $field['label'],
+        ])->save();
+      }
+    }
+    $display_id = 'node.' . $machine_name . '.full';
+    $display = $entity_type_manager->getStorage('entity_view_display')->load($display_id) ?: $entity_type_manager->getStorage('entity_view_display')->create(['targetEntityType' => 'node', 'bundle' => $machine_name, 'mode' => 'full', 'status' => TRUE]);
+    foreach ($definition['fields'] as $field_name => $field) {
+      $display_type = match ($field['type']) {
+        'text_long' => 'text_default',
+        'email' => 'email_mailto',
+        'link' => 'link',
+        'datetime' => 'datetime_default',
+        'entity_reference' => 'entity_reference_label',
+        'file' => 'file_default',
+        default => 'string',
+      };
+      $display->setComponent($field_name, ['label' => 'above', 'type' => $display_type]);
+    }
+    $display->save();
+    $form_id = 'node.' . $machine_name . '.default';
+    $form_display = $entity_type_manager->getStorage('entity_form_display')->load($form_id) ?: $entity_type_manager->getStorage('entity_form_display')->create(['targetEntityType' => 'node', 'bundle' => $machine_name, 'mode' => 'default', 'status' => TRUE]);
+    foreach ($definition['fields'] as $field_name => $field) {
+      $widget_type = match ($field['type']) {
+        'text_long' => 'text_textarea',
+        'email' => 'email_default',
+        'link' => 'link_default',
+        'datetime' => 'datetime_default',
+        'entity_reference' => 'entity_reference_autocomplete',
+        'file' => 'file_generic',
+        default => 'string_textfield',
+      };
+      $form_display->setComponent($field_name, ['type' => $widget_type, 'weight' => 10]);
+    }
+    $form_display->save();
+  }
+
+  $role_storage = $entity_type_manager->getStorage('user_role');
+  $roles = [
+    'department_editor' => ['Department editor', ['access content', 'create department content', 'edit own department content', 'create citizen_service content', 'edit own citizen_service content']],
+    'communications_editor' => ['Communications editor', ['access content', 'create article content', 'edit own article content', 'create tender content', 'edit own tender content', 'create project content', 'edit own project content']],
+  ];
+  foreach ($roles as $id => [$label, $permissions]) {
+    $role = $role_storage->load($id) ?: $role_storage->create(['id' => $id, 'label' => $label]);
+    foreach ($permissions as $permission) {
+      $role->grantPermission($permission);
+    }
+    $role->save();
+  }
+
+  $menu_storage = $entity_type_manager->getStorage('menu_link_content');
+  $links = [
+    ['Home', 'internal:/'],
+    ['About Laikipia', 'internal:/about-laikipia'],
+    ['County Government', 'internal:/county-government'],
+    ['Departments', 'internal:/departments'],
+    ['Citizen Services', 'internal:/citizen-services'],
+    ['Tenders', 'internal:/tenders'],
+    ['Development Projects', 'internal:/projects'],
+    ['Resources', 'internal:/resources'],
+    ['Contact Us', 'internal:/contact'],
+  ];
+  foreach ($links as [$title, $uri]) {
+    $existing = $menu_storage->loadByProperties(['title' => $title, 'menu_name' => 'main']);
+    if (!$existing) {
+      $menu_storage->create(['title' => $title, 'link' => ['uri' => $uri], 'menu_name' => 'main', 'expanded' => FALSE, 'enabled' => TRUE])->save();
+    }
+  }
+
+  \Drupal::configFactory()->getEditable('system.site')->set('page.front', '/node/1')->save();
+  return 'Created departments, citizen services, tenders, projects, editorial roles, and primary navigation.';
+}
+
+/**
+ * Enables bilingual editorial moderation for portal content.
+ */
+function laikipia_foundation_update_10002(): string {
+  $workflow = \Drupal\workflows\Entity\Workflow::load('laikipia_editorial');
+  if (!$workflow) {
+    $workflow = \Drupal\workflows\Entity\Workflow::create([
+      'id' => 'laikipia_editorial',
+      'label' => 'Laikipia Editorial',
+      'type' => 'content_moderation',
+      'type_settings' => [
+        'states' => [
+          'draft' => ['label' => 'Draft', 'weight' => -5, 'published' => FALSE, 'default_revision' => FALSE],
+          'needs_review' => ['label' => 'Needs review', 'weight' => 0, 'published' => FALSE, 'default_revision' => FALSE],
+          'published' => ['label' => 'Published', 'weight' => 5, 'published' => TRUE, 'default_revision' => TRUE],
+          'archived' => ['label' => 'Archived', 'weight' => 10, 'published' => FALSE, 'default_revision' => TRUE],
+        ],
+        'transitions' => [
+          'submit_for_review' => ['label' => 'Submit for review', 'from' => ['draft'], 'to' => 'needs_review'],
+          'return_to_draft' => ['label' => 'Return to draft', 'from' => ['needs_review', 'published'], 'to' => 'draft'],
+          'publish' => ['label' => 'Publish', 'from' => ['needs_review'], 'to' => 'published'],
+          'archive' => ['label' => 'Archive', 'from' => ['published'], 'to' => 'archived'],
+        ],
+        'entity_types' => [],
+        'default_moderation_state' => 'draft',
+      ],
+    ]);
+    $workflow->save();
+  }
+
+  $bundles = ['department', 'citizen_service', 'tender', 'project'];
+  $plugin = $workflow->getTypePlugin();
+  foreach ($bundles as $bundle) {
+    if (method_exists($plugin, 'addEntityTypeAndBundle')) {
+      $plugin->addEntityTypeAndBundle('node', $bundle);
+    }
+    $translation_manager = \Drupal::service('content_translation.manager');
+    $translation_manager->setEnabled('node', $bundle, TRUE);
+  }
+  $workflow->save();
+
+  $role_storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  foreach (['department_editor', 'communications_editor'] as $role_id) {
+    if ($role = $role_storage->load($role_id)) {
+      $role->grantPermission('use laikipia_editorial transition submit_for_review');
+      $role->grantPermission('use laikipia_editorial transition return_to_draft');
+      $role->save();
+    }
+  }
+  if ($role = $role_storage->load('content_editor')) {
+    $role->grantPermission('use laikipia_editorial transition publish');
+    $role->grantPermission('use laikipia_editorial transition archive');
+    $role->save();
+  }
+  return 'Enabled Laikipia editorial moderation and bilingual content support.';
+}

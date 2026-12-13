@@ -1,0 +1,6 @@
+.laikipia-service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; padding: 0; list-style: none; }
+.laikipia-service-grid .service-card { display: flex; flex-direction: column; gap: .35rem; height: 100%; padding: 1.25rem; color: #17251c; background: #fff; border: 1px solid #dce8df; border-radius: .75rem; box-shadow: 0 8px 20px rgb(23 37 28 / 7%); text-decoration: none; }
+.laikipia-service-grid .service-card:hover, .laikipia-service-grid .service-card:focus-visible { border-color: #d4a017; box-shadow: 0 10px 24px rgb(20 83 45 / 15%); }
+.laikipia-service-grid .service-card strong { color: #14532d; font-size: 1.05rem; }
+.laikipia-service-grid .service-card span { color: #64748b; font-size: .92rem; }
+@media (max-width: 640px) { .laikipia-service-grid { grid-template-columns: 1fr; } }

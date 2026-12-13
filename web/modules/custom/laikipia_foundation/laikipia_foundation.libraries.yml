@@ -1,0 +1,4 @@
+citizen-services:
+  css:
+    theme:
+      css/citizen-services.css: {}
