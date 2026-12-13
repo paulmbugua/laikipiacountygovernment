@@ -48,3 +48,5 @@
 # The Drupack runtime.
 drupack
 drupack.exe
+/.editorconfig
+/.gitattributes

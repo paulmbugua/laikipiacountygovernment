@@ -1,0 +1,51 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+{% if page.utility %}
+  <div class="utility-bar">
+    <div class="container">{{ page.utility }}</div>
+  </div>
+{% endif %}
+
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <div class="brand-lockup">
+      <a href="{{ path('<front>') }}" rel="home" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>
+          <span class="brand-kicker">County Government of</span>
+          <span class="brand-name">Laikipia</span>
+        </span>
+      </a>
+    </div>
+    {% if page.header %}
+      <div class="header-actions">{{ page.header }}</div>
+    {% endif %}
+  </div>
+  {% if page.primary_menu %}
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <div class="container">{{ page.primary_menu }}</div>
+    </nav>
+  {% endif %}
+</header>
+
+<main id="main-content" class="site-main" role="main">
+  {% if page.highlighted %}
+    <div class="container highlighted">{{ page.highlighted }}</div>
+  {% endif %}
+  <div class="container content-layout">
+    <div class="content-column">{{ page.content }}</div>
+    {% if page.sidebar_first %}
+      <aside class="sidebar" aria-label="Related information">{{ page.sidebar_first }}</aside>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-title">County Government of Laikipia</p>
+      <p class="footer-note">Building a prosperous, inclusive and sustainable Laikipia.</p>
+    </div>
+    {% if page.footer %}{{ page.footer }}{% endif %}
+  </div>
+</footer>

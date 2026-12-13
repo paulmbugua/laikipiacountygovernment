@@ -1,0 +1,5 @@
+name: Laikipia Foundation
+type: module
+description: 'Foundation services and reusable building blocks for the Laikipia County Government portal.'
+package: Laikipia
+core_version_requirement: ^11
