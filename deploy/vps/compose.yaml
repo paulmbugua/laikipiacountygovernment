@@ -1,0 +1,49 @@
+services:
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    restart: unless-stopped
+    environment:
+      DRUPAL_DATABASE_URL: ${DRUPAL_DATABASE_URL}
+      DRUPAL_HASH_SALT: ${DRUPAL_HASH_SALT}
+    depends_on:
+      database:
+        condition: service_healthy
+    expose:
+      - "80"
+    volumes:
+      - public_files:/var/www/html/sites/default/files
+      - private_files:/var/www/private
+      - config_sync:/var/www/config/sync
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.0
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - web
+
+volumes:
+  database_data:
+  public_files:
+  private_files:
+  config_sync:
+
