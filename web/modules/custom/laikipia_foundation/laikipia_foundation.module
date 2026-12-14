@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Presentation hooks for the county catalogs.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function laikipia_foundation_theme(): array {
+  return [
+    'laikipia_catalog' => [
+      'variables' => [
+        'heading' => NULL,
+        'records' => [],
+        'switch' => [],
+        'empty_message' => NULL,
+        'source' => NULL,
+        'pager' => NULL,
+      ],
+    ],
+  ];
+}

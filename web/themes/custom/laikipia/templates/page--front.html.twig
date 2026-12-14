@@ -22,8 +22,8 @@
     ['Finance, County Treasury and Economic Planning'|t, 'finance-county-planning-and-development']
   ] %}
   {% set resources = [
-    {title: 'Tenders and procurement'|t, description: 'Find county tender notices and bidding documents.'|t, url: county ~ '/tenders/'},
-    {title: 'Development projects'|t, description: 'Explore county projects and their progress.'|t, url: 'https://projects.laikipia.go.ke/'},
+    {title: 'Tenders and procurement'|t, description: 'Find county tender notices and bidding documents.'|t, url: county_catalog_enabled ? path('laikipia_foundation.tenders') : county ~ '/tenders/'},
+    {title: 'Development projects'|t, description: 'Explore county projects and their progress.'|t, url: county_catalog_enabled ? path('laikipia_foundation.projects') : 'https://projects.laikipia.go.ke/'},
     {title: 'Documents and publications'|t, description: 'Find county plans, reports, budgets and public documents.'|t, url: county ~ '/documents/'},
     {title: 'News and notices'|t, description: 'Read announcements and updates from the county.'|t, url: county ~ '/category/news/'}
   ] %}
@@ -64,6 +64,7 @@
         {% endfor %}
       </div>
       <p class="search-empty" hidden data-service-empty role="status">{{ 'No services match your search. Try a different term.'|t }}</p>
+      {% if county_catalog_enabled %}<p class="county-catalog-source"><a href="{{ path('laikipia_foundation.services') }}">{{ 'Browse the service directory'|t }}</a></p>{% endif %}
     </div>
   </section>
 
@@ -77,6 +78,7 @@
           <li><a href="{{ county }}/department/{{ department[1] }}/">{{ department[0] }}</a></li>
         {% endfor %}
       </ul>
+      {% if county_catalog_enabled %}<p class="county-catalog-source"><a href="{{ path('laikipia_foundation.departments') }}">{{ 'Browse the department directory'|t }}</a></p>{% endif %}
     </div>
   </section>
 

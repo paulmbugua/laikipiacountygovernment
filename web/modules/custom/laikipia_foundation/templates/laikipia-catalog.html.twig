@@ -1,0 +1,23 @@
+<section class="county-catalog" aria-labelledby="catalog-heading">
+  <header class="section-head">
+    <h1 id="catalog-heading">{{ heading }}</h1>
+    <nav aria-label="{{ 'Listing language'|t }}" class="primary-nav">
+      {% for language in switch %}{{ language }}{% endfor %}
+    </nav>
+  </header>
+  {% if records %}
+    <div class="service-grid">
+      {% for record in records %}
+        <article class="service-card">
+          <h2>{{ record.label }}</h2>
+          {{ record.summary }}
+          {{ record.closing }}
+        </article>
+      {% endfor %}
+    </div>
+    {{ pager }}
+  {% else %}
+    <p>{{ empty_message }}</p>
+  {% endif %}
+  <p class="county-catalog-source">{{ source }}</p>
+</section>

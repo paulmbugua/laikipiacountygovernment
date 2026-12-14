@@ -1,0 +1,87 @@
+- type: department
+  title: "Laikipia Health Service"
+  sw_title: "Huduma za Afya za Laikipia"
+  source: "https://laikipia.go.ke/department/department-of-health/"
+  summary: "Oversees county health facilities, public health services and sanitation."
+- type: department
+  title: "Lands, Infrastructure, Urban Development and Energy"
+  sw_title: "Ardhi, Miundombinu, Maendeleo ya Miji na Nishati"
+  source: "https://laikipia.go.ke/department/roads-public-works-lands-energy/"
+  summary: "Handles county roads, public works and urban planning."
+- type: department
+  title: "Trade, Enterprise and Cooperative Development"
+  sw_title: "Biashara, Ujasiriamali na Maendeleo ya Vyama vya Ushirika"
+  source: "https://laikipia.go.ke/department/trade-tourism-creative-economy-co-operatives/"
+  summary: "Supports local trading, enterprise development and cooperatives."
+- type: department
+  title: "Water, Climate Change, Environment, Natural Resources, Tourism and Wildlife"
+  sw_title: "Maji, Mabadiliko ya Tabianchi, Mazingira, Maliasili, Utalii na Wanyamapori"
+  source: "https://laikipia.go.ke/department/water-environment-natural-resources-and-climate-change/"
+  summary: "Coordinates county water, environmental conservation and climate action services."
+- type: department
+  title: "Administration, Devolution, County Coordination, ICT and Public Service Management"
+  sw_title: "Utawala, Ugatuzi, Uratibu wa Kaunti, TEHAMA na Usimamizi wa Utumishi wa Umma"
+  source: "https://laikipia.go.ke/department/county-administration-co-ordination-public-service-public-participation-ict-and-e-governance/"
+  summary: "Coordinates decentralised administration, public participation and digital government services."
+- type: department
+  title: "Agriculture, Irrigation, Livestock and Fisheries"
+  sw_title: "Kilimo, Umwagiliaji, Mifugo na Uvuvi"
+  source: "https://laikipia.go.ke/department/agriculture-livestock-and-fisheries/"
+  summary: "Supports crop production, agricultural extension and livestock services."
+- type: department
+  title: "Education, Gender, Sports, Youth and Social Services"
+  sw_title: "Elimu, Jinsia, Michezo, Vijana na Huduma za Kijamii"
+  source: "https://laikipia.go.ke/department/education-sports-youth-social-services/"
+  summary: "Oversees county early childhood education, vocational centres, sports and social programmes."
+- type: department
+  title: "Finance, County Treasury and Economic Planning"
+  sw_title: "Fedha, Hazina ya Kaunti na Mipango ya Kiuchumi"
+  source: "https://laikipia.go.ke/department/finance-county-planning-and-development/"
+  summary: "Coordinates county budgets, revenue collection and financial management."
+- type: citizen_service
+  title: "County payments and permits"
+  sw_title: "Malipo na Vibali vya Kaunti"
+  source: "https://laikipiapay.com/"
+  summary: "Use LaikipiaPay for the county’s online payments and licensing services."
+- type: citizen_service
+  title: "Laikipia Enterprise Fund"
+  sw_title: "Mfuko wa Ujasiriamali wa Laikipia"
+  source: "https://laikipia.go.ke/department/enterprise-fund/"
+  summary: "Check the fund’s published information for business support."
+- type: citizen_service
+  title: "Public participation"
+  sw_title: "Ushiriki wa Umma"
+  source: "https://laikipia.go.ke/participation/"
+  summary: "Find county consultations and opportunities to participate."
+- type: citizen_service
+  title: "County jobs and vacancies"
+  sw_title: "Ajira na Nafasi za Kazi za Kaunti"
+  source: "https://laikipia.go.ke/jobs/"
+  summary: "Find county job notices and check the application instructions in each notice."
+- type: citizen_service
+  title: "County contact directory"
+  sw_title: "Orodha ya Mawasiliano ya Kaunti"
+  source: "https://laikipia.go.ke/contact-laikipia-county/"
+  summary: "Find county contact channels for enquiries and feedback."
+- type: project
+  title: "Financing Locally Led Climate Action (FLLoCA)"
+  sw_title: "Ufadhili wa Hatua za Tabianchi Zinazoongozwa na Jamii (FLLoCA)"
+  source: "https://laikipia.go.ke/department/financing-locally-led-climate-action-flloca/"
+  summary: "Supports communities in planning and implementing climate adaptation measures."
+- type: project
+  title: "Kenya Devolution Support Program (KDSP)"
+  sw_title: "Mpango wa Kusaidia Ugatuzi nchini Kenya (KDSP)"
+  source: "https://laikipia.go.ke/department/kenya-devolution-support-program-kdsp/"
+  summary: "View the county programme profile and associated documents."
+- type: project
+  title: "Food Systems Resilience Program (FSRP)"
+  sw_title: "Mpango wa Kuimarisha Ustahimilivu wa Mifumo ya Chakula (FSRP)"
+  source: "https://laikipia.go.ke/department/food-systems-resilience-program-fsrp/"
+  summary: "View the county programme profile, related notices and documents."
+- type: tender
+  title: "Impact assessment for the proposed Nanyuki hospital medical complex"
+  sw_title: "Tathmini ya athari za jengo la huduma za afya linalopendekezwa katika hospitali ya Nanyuki"
+  source: "https://laikipia.go.ke/tenders/proposal-for-undertaking-an-environmental-and-social-impact-assessment-for-the-proposed-development-of-a-medical-complex-at-nanyuki-teaching-and-referral-hospital-ntrh-nanyuki-municipality/"
+  reference: "LCG/B40/LHS/04/2026-2027"
+  issue: '2026-12-02'
+  closing: '2026-12-16'

@@ -1,9 +1,30 @@
 <?php
 
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\language\Entity\ConfigurableLanguage;
+use Drupal\language\Entity\ContentLanguageSettings;
+
+/**
+ * Implements hook_install().
+ */
+function laikipia_foundation_install(): void {
+  _laikipia_foundation_provision_model();
+  _laikipia_foundation_provision_editorial();
+  _laikipia_foundation_provision_editor_ui();
+}
+
 /**
  * Creates the first structured portal model.
  */
 function laikipia_foundation_update_10001(): string {
+  _laikipia_foundation_provision_model();
+  return 'Created the structured county content types.';
+}
+
+/**
+ * Provisions missing content types, fields, and displays.
+ */
+function _laikipia_foundation_provision_model(): void {
   $entity_type_manager = \Drupal::entityTypeManager();
   $field_storage = $entity_type_manager->getStorage('field_storage_config');
   $field_config = $entity_type_manager->getStorage('field_config');
@@ -27,6 +48,7 @@ function laikipia_foundation_update_10001(): string {
         'field_application_process' => ['type' => 'text_long', 'label' => 'Application process'],
         'field_official_url' => ['type' => 'link', 'label' => 'Official service URL'],
         'field_responsible_department' => ['type' => 'entity_reference', 'label' => 'Responsible department', 'settings' => ['target_type' => 'node', 'handler' => 'default', 'handler_settings' => ['target_bundles' => ['department' => 'department']]]],
+        'field_source_url' => ['type' => 'link', 'label' => 'Authoritative source'],
         'field_verified_on' => ['type' => 'datetime', 'label' => 'Verified on'],
       ],
     ],
@@ -75,22 +97,28 @@ function laikipia_foundation_update_10001(): string {
           'type' => $field['type'],
           'cardinality' => 1,
         ];
-        if (!empty($field['settings'])) {
-          $storage_values['settings'] = $field['settings'];
+        if ($field['type'] === 'entity_reference') {
+          $storage_values['settings'] = ['target_type' => 'node'];
+        }
+        elseif ($field['type'] === 'datetime') {
+          $storage_values['settings'] = ['datetime_type' => 'date'];
+        }
+        elseif ($field['type'] === 'file') {
+          $storage_values['settings'] = ['uri_scheme' => 'private'];
         }
         $field_storage->create($storage_values)->save();
       }
-      if (!$field_config->load($field_name . '.node.' . $machine_name)) {
+      if (!$field_config->load('node.' . $machine_name . '.' . $field_name)) {
         $field_config->create([
           'field_name' => $field_name,
           'entity_type' => 'node',
           'bundle' => $machine_name,
           'label' => $field['label'],
+          'settings' => array_diff_key($field['settings'] ?? [], array_flip(['target_type', 'uri_scheme'])),
         ])->save();
       }
     }
-    $display_id = 'node.' . $machine_name . '.full';
-    $display = $entity_type_manager->getStorage('entity_view_display')->load($display_id) ?: $entity_type_manager->getStorage('entity_view_display')->create(['targetEntityType' => 'node', 'bundle' => $machine_name, 'mode' => 'full', 'status' => TRUE]);
+    $display = \Drupal::service('entity_display.repository')->getViewDisplay('node', $machine_name);
     foreach ($definition['fields'] as $field_name => $field) {
       $display_type = match ($field['type']) {
         'text_long' => 'text_default',
@@ -101,7 +129,9 @@ function laikipia_foundation_update_10001(): string {
         'file' => 'file_default',
         default => 'string',
       };
-      $display->setComponent($field_name, ['label' => 'above', 'type' => $display_type]);
+      if (!$display->getComponent($field_name)) {
+        $display->setComponent($field_name, ['label' => 'above', 'type' => $display_type]);
+      }
     }
     $display->save();
     $form_id = 'node.' . $machine_name . '.default';
@@ -116,100 +146,169 @@ function laikipia_foundation_update_10001(): string {
         'file' => 'file_generic',
         default => 'string_textfield',
       };
-      $form_display->setComponent($field_name, ['type' => $widget_type, 'weight' => 10]);
+      if (!$form_display->getComponent($field_name)) {
+        $form_display->setComponent($field_name, ['type' => $widget_type, 'weight' => 10]);
+      }
     }
     $form_display->save();
   }
 
-  $role_storage = $entity_type_manager->getStorage('user_role');
-  $roles = [
-    'department_editor' => ['Department editor', ['access content', 'create department content', 'edit own department content', 'create citizen_service content', 'edit own citizen_service content']],
-    'communications_editor' => ['Communications editor', ['access content', 'create article content', 'edit own article content', 'create tender content', 'edit own tender content', 'create project content', 'edit own project content']],
-  ];
-  foreach ($roles as $id => [$label, $permissions]) {
-    $role = $role_storage->load($id) ?: $role_storage->create(['id' => $id, 'label' => $label]);
-    foreach ($permissions as $permission) {
-      $role->grantPermission($permission);
-    }
-    $role->save();
-  }
-
-  $menu_storage = $entity_type_manager->getStorage('menu_link_content');
-  $links = [
-    ['Home', 'internal:/'],
-    ['About Laikipia', 'internal:/about-laikipia'],
-    ['County Government', 'internal:/county-government'],
-    ['Departments', 'internal:/departments'],
-    ['Citizen Services', 'internal:/citizen-services'],
-    ['Tenders', 'internal:/tenders'],
-    ['Development Projects', 'internal:/projects'],
-    ['Resources', 'internal:/resources'],
-    ['Contact Us', 'internal:/contact'],
-  ];
-  foreach ($links as [$title, $uri]) {
-    $existing = $menu_storage->loadByProperties(['title' => $title, 'menu_name' => 'main']);
-    if (!$existing) {
-      $menu_storage->create(['title' => $title, 'link' => ['uri' => $uri], 'menu_name' => 'main', 'expanded' => FALSE, 'enabled' => TRUE])->save();
-    }
-  }
-
-  \Drupal::configFactory()->getEditable('system.site')->set('page.front', '/node/1')->save();
-  return 'Created departments, citizen services, tenders, projects, editorial roles, and primary navigation.';
 }
 
 /**
  * Enables bilingual editorial moderation for portal content.
  */
 function laikipia_foundation_update_10002(): string {
-  $workflow = \Drupal\workflows\Entity\Workflow::load('laikipia_editorial');
-  if (!$workflow) {
-    $workflow = \Drupal\workflows\Entity\Workflow::create([
-      'id' => 'laikipia_editorial',
-      'label' => 'Laikipia Editorial',
-      'type' => 'content_moderation',
-      'type_settings' => [
-        'states' => [
-          'draft' => ['label' => 'Draft', 'weight' => -5, 'published' => FALSE, 'default_revision' => FALSE],
-          'needs_review' => ['label' => 'Needs review', 'weight' => 0, 'published' => FALSE, 'default_revision' => FALSE],
-          'published' => ['label' => 'Published', 'weight' => 5, 'published' => TRUE, 'default_revision' => TRUE],
-          'archived' => ['label' => 'Archived', 'weight' => 10, 'published' => FALSE, 'default_revision' => TRUE],
-        ],
-        'transitions' => [
-          'submit_for_review' => ['label' => 'Submit for review', 'from' => ['draft'], 'to' => 'needs_review'],
-          'return_to_draft' => ['label' => 'Return to draft', 'from' => ['needs_review', 'published'], 'to' => 'draft'],
-          'publish' => ['label' => 'Publish', 'from' => ['needs_review'], 'to' => 'published'],
-          'archive' => ['label' => 'Archive', 'from' => ['published'], 'to' => 'archived'],
-        ],
-        'entity_types' => [],
-        'default_moderation_state' => 'draft',
-      ],
-    ]);
-    $workflow->save();
+  _laikipia_foundation_provision_editorial();
+  return 'Enabled Laikipia editorial moderation and bilingual content support.';
+}
+
+/**
+ * Brings existing installations up to date.
+ */
+function laikipia_foundation_update_10003(): string {
+  _laikipia_foundation_provision_model();
+  _laikipia_foundation_provision_editorial();
+  _laikipia_foundation_provision_editor_ui();
+  return 'Enabled managed listings and dedicated reviewer permissions.';
+}
+
+/**
+ * Configures languages, moderation, and editorial roles.
+ */
+function _laikipia_foundation_provision_editorial(): void {
+  if (!ConfigurableLanguage::load('sw')) {
+    ConfigurableLanguage::createFromLangcode('sw')->set('label', 'Kiswahili')->save();
   }
+  \Drupal::configFactory()->getEditable('language.negotiation')
+    ->set('url.prefixes.en', '')
+    ->set('url.prefixes.sw', 'sw')
+    ->save();
+  $methods = \Drupal::config('language.types')->get('negotiation.language_interface.enabled') ?? [];
+  \Drupal::service('language_negotiator')->saveConfiguration(LanguageInterface::TYPE_INTERFACE, ['language-url' => -20] + $methods);
 
   $bundles = ['department', 'citizen_service', 'tender', 'project'];
-  $plugin = $workflow->getTypePlugin();
-  foreach ($bundles as $bundle) {
-    if (method_exists($plugin, 'addEntityTypeAndBundle')) {
-      $plugin->addEntityTypeAndBundle('node', $bundle);
+  $workflow_storage = \Drupal::entityTypeManager()->getStorage('workflow');
+  foreach ($workflow_storage->loadMultiple() as $other) {
+    if ($other->id() === 'laikipia_editorial' || !($other->getTypePlugin() instanceof \Drupal\content_moderation\Plugin\WorkflowType\ContentModerationInterface)) {
+      continue;
     }
-    $translation_manager = \Drupal::service('content_translation.manager');
-    $translation_manager->setEnabled('node', $bundle, TRUE);
+    foreach ($bundles as $bundle) {
+      if ($other->getTypePlugin()->appliesToEntityTypeAndBundle('node', $bundle)) {
+        throw new \RuntimeException("The $bundle content type is assigned to another workflow.");
+      }
+    }
+  }
+
+  $workflow = $workflow_storage->load('laikipia_editorial') ?: $workflow_storage->create([
+    'id' => 'laikipia_editorial',
+    'label' => 'Laikipia Editorial',
+    'type' => 'content_moderation',
+    'type_settings' => [
+      'states' => [
+        'draft' => ['label' => 'Draft', 'weight' => -5, 'published' => FALSE, 'default_revision' => FALSE],
+        'needs_review' => ['label' => 'Needs review', 'weight' => 0, 'published' => FALSE, 'default_revision' => FALSE],
+        'published' => ['label' => 'Published', 'weight' => 5, 'published' => TRUE, 'default_revision' => TRUE],
+        'archived' => ['label' => 'Archived', 'weight' => 10, 'published' => FALSE, 'default_revision' => TRUE],
+      ],
+      'transitions' => [
+        'save_draft' => ['label' => 'Save as draft', 'from' => ['draft', 'published', 'archived'], 'to' => 'draft'],
+        'submit_for_review' => ['label' => 'Submit for review', 'from' => ['draft'], 'to' => 'needs_review'],
+        'return_to_draft' => ['label' => 'Return to draft', 'from' => ['needs_review'], 'to' => 'draft'],
+        'publish' => ['label' => 'Publish', 'from' => ['needs_review'], 'to' => 'published'],
+        'archive' => ['label' => 'Archive', 'from' => ['published'], 'to' => 'archived'],
+      ],
+      'default_moderation_state' => 'draft',
+    ],
+  ]);
+  $plugin = $workflow->getTypePlugin();
+  // Remove the old overlapping published-to-draft transition before adding
+  // its replacement.
+  $plugin->setTransitionFromStates('return_to_draft', ['needs_review']);
+  if (!$plugin->hasTransition('save_draft')) {
+    $plugin->addTransition('save_draft', 'Save as draft', ['draft', 'published', 'archived'], 'draft');
+  }
+  foreach ($bundles as $bundle) {
+    $plugin->addEntityTypeAndBundle('node', $bundle);
+    \Drupal::service('content_translation.manager')->setEnabled('node', $bundle, TRUE);
+    ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle)
+      ->setDefaultLangcode('en')
+      ->setLanguageAlterable(TRUE)
+      ->setThirdPartySetting('content_translation', 'bundle_settings', ['untranslatable_fields_hide' => TRUE])
+      ->save();
+    foreach (['field_mandate', 'field_services_summary', 'field_service_summary', 'field_requirements', 'field_application_process', 'field_project_summary', 'field_sector', 'field_location', 'field_progress_note'] as $name) {
+      if ($field = \Drupal\field\Entity\FieldConfig::loadByName('node', $bundle, $name)) {
+        $field->setTranslatable(TRUE)->save();
+      }
+    }
   }
   $workflow->save();
 
   $role_storage = \Drupal::entityTypeManager()->getStorage('user_role');
-  foreach (['department_editor', 'communications_editor'] as $role_id) {
-    if ($role = $role_storage->load($role_id)) {
-      $role->grantPermission('use laikipia_editorial transition submit_for_review');
-      $role->grantPermission('use laikipia_editorial transition return_to_draft');
-      $role->save();
+  $roles = [
+    'department_editor' => ['Department editor', ['department', 'citizen_service'], FALSE],
+    'communications_editor' => ['Communications editor', ['tender', 'project'], FALSE],
+    'laikipia_reviewer' => ['Laikipia reviewer', $bundles, TRUE],
+  ];
+  foreach ($roles as $id => [$label, $assigned, $reviewer]) {
+    $role = $role_storage->load($id) ?: $role_storage->create(['id' => $id, 'label' => $label]);
+    $permissions = [
+      'access content', 'access administration pages', 'access content overview', 'view the administration theme',
+      'translate editable entities',
+      'use laikipia_editorial transition save_draft',
+      'use laikipia_editorial transition submit_for_review',
+    ];
+    $review_permissions = [
+      'use laikipia_editorial transition return_to_draft',
+      'use laikipia_editorial transition publish',
+      'use laikipia_editorial transition archive',
+    ];
+    if ($reviewer) {
+      array_push($permissions, 'view any unpublished content', 'view latest version', ...$review_permissions);
     }
-  }
-  if ($role = $role_storage->load('content_editor')) {
-    $role->grantPermission('use laikipia_editorial transition publish');
-    $role->grantPermission('use laikipia_editorial transition archive');
+    else {
+      $permissions[] = 'view own unpublished content';
+      $permissions[] = 'view latest version';
+      foreach ($review_permissions as $permission) {
+        $role->revokePermission($permission);
+      }
+    }
+    foreach ($assigned as $bundle) {
+      $permissions[] = $reviewer ? "edit any $bundle content" : "edit own $bundle content";
+      if (!$reviewer) {
+        $permissions[] = "create $bundle content";
+      }
+    }
+    foreach ($permissions as $permission) {
+      $role->grantPermission($permission);
+    }
     $role->save();
   }
-  return 'Enabled Laikipia editorial moderation and bilingual content support.';
+}
+
+/**
+ * Enables editor navigation without changing the public theme.
+ */
+function _laikipia_foundation_provision_editor_ui(): void {
+  $theme = \Drupal::configFactory()->getEditable('system.theme');
+  if (!$theme->get('admin')) {
+    \Drupal::service('theme_installer')->install(['claro']);
+    $theme->set('admin', 'claro')->save();
+  }
+  \Drupal::configFactory()->getEditable('node.settings')->set('use_admin_theme', TRUE)->save();
+
+  if (\Drupal::service('theme_handler')->themeExists('laikipia')) {
+    $storage = \Drupal::entityTypeManager()->getStorage('block');
+    foreach (['local_tasks_block' => 'tabs', 'system_messages_block' => 'messages'] as $plugin => $id) {
+      if (!$storage->loadByProperties(['theme' => 'laikipia', 'plugin' => $plugin])) {
+        $storage->create([
+          'id' => 'laikipia_editor_' . $id,
+          'theme' => 'laikipia',
+          'plugin' => $plugin,
+          'region' => 'highlighted',
+          'settings' => ['label_display' => FALSE],
+        ])->save();
+      }
+    }
+  }
 }

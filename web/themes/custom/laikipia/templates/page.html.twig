@@ -1,5 +1,4 @@
 {% set home = path('<front>') %}
-<a class="skip-link" href="#main-content">{{ 'Skip to main content'|t }}</a>
 <div class="utility-bar">
   <div class="portal-wrap utility-inner">
     <span>{{ 'County Government of Laikipia'|t }}</span>
@@ -13,8 +12,8 @@
       <span><strong>{{ 'Laikipia County'|t }}</strong><small>{{ 'Citizen services portal'|t }}</small></span>
     </a>
     <nav class="primary-nav" aria-label="{{ 'Primary navigation'|t }}">
-      <a href="{{ home }}#services">{{ 'Services'|t }}</a>
-      <a href="{{ home }}#departments">{{ 'Departments'|t }}</a>
+      <a href="{{ county_catalog_enabled ? path('laikipia_foundation.services') : home ~ '#services' }}">{{ 'Services'|t }}</a>
+      <a href="{{ county_catalog_enabled ? path('laikipia_foundation.departments') : home ~ '#departments' }}">{{ 'Departments'|t }}</a>
       <a href="{{ home }}#public-information">{{ 'Public information'|t }}</a>
       <a href="{{ home }}#contact">{{ 'Contact'|t }}</a>
     </nav>

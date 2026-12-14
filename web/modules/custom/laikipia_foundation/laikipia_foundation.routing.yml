@@ -1,0 +1,35 @@
+laikipia_foundation.services:
+  path: '/citizen-services'
+  defaults:
+    _controller: '\Drupal\laikipia_foundation\Controller\CatalogController::listing'
+    _title: 'Citizen services'
+    bundle: 'citizen_service'
+  requirements:
+    _permission: 'access content'
+
+laikipia_foundation.departments:
+  path: '/departments'
+  defaults:
+    _controller: '\Drupal\laikipia_foundation\Controller\CatalogController::listing'
+    _title: 'County departments'
+    bundle: 'department'
+  requirements:
+    _permission: 'access content'
+
+laikipia_foundation.tenders:
+  path: '/tenders'
+  defaults:
+    _controller: '\Drupal\laikipia_foundation\Controller\CatalogController::listing'
+    _title: 'Tenders and procurement'
+    bundle: 'tender'
+  requirements:
+    _permission: 'access content'
+
+laikipia_foundation.projects:
+  path: '/projects'
+  defaults:
+    _controller: '\Drupal\laikipia_foundation\Controller\CatalogController::listing'
+    _title: 'Development projects'
+    bundle: 'project'
+  requirements:
+    _permission: 'access content'

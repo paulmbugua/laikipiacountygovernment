@@ -33,4 +33,8 @@ All four bundles are enabled for the Laikipia Editorial workflow and content tra
 
 Department and communications editors can prepare and submit content. The publishing role is reserved for reviewers. English is the default language and Kiswahili is installed as the second language.
 
-The primary menu is seeded with Home, About Laikipia, County Government, Departments, Citizen Services, Tenders, Development Projects, Resources, and Contact Us. Destination pages and views will be built as the next feature layer.
+The public portal links to Drupal-managed listings at `/departments`, `/citizen-services`, `/tenders`, and `/projects`. Their Kiswahili counterparts use the `/sw` prefix. Each listing shows published records in the selected language. Pending revisions and translations are excluded.
+
+Department editors manage departments and citizen services they own. Communications editors manage tenders and projects they own. Laikipia reviewers can review, return, publish, or archive records in all four types through **Content → Moderated content**. Use the node’s **Translate** tab to add or edit its Kiswahili version. Each language has its own moderation state. Titles and descriptive fields are translatable, while source URLs, references, and dates are shared.
+
+The optional VPS starter import reads `deploy/vps/verified-listings.yml`. It publishes sourced English reference records and leaves Kiswahili titles in draft for county editors to complete and review. It skips records that already have the same content type and source URL.

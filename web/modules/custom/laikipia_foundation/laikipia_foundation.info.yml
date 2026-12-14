@@ -3,3 +3,14 @@ type: module
 description: 'Foundation services and reusable building blocks for the Laikipia County Government portal.'
 package: Laikipia
 core_version_requirement: ^11
+dependencies:
+  - drupal:block
+  - drupal:content_translation
+  - drupal:content_moderation
+  - drupal:datetime
+  - drupal:file
+  - drupal:link
+  - drupal:menu_link_content
+  - drupal:node
+  - drupal:text
+  - drupal:views

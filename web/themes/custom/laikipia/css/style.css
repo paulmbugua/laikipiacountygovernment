@@ -71,6 +71,10 @@ h1, h2, h3 { line-height: 1.15; }
 .department-grid a { display: flex; align-items: center; height: 100%; min-height: 3.5rem; padding: .7rem .95rem; border: 1px solid var(--line); border-radius: .4rem; background: white; font-weight: 650; }
 .resource-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .interior { min-height: 55vh; padding-block: 3rem 4rem; }
+.county-catalog h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); letter-spacing: -.04em; }
+.county-catalog .service-card h2 { margin-bottom: .5rem; font-size: 1.2rem; }
+.county-catalog .pager ul { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style: none; }
+.county-catalog-source { margin-top: 1.5rem; font-weight: 650; }
 .interior form { max-width: 40rem; }
 .interior input, .interior textarea, .interior select { max-width: 100%; font: inherit; }
 .interior .form-item { margin-block: 1rem; }

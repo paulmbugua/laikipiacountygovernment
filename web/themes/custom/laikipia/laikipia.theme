@@ -10,6 +10,15 @@
  */
 function laikipia_preprocess_page(array &$variables): void {
   $variables['county_assets'] = base_path() . \Drupal::theme()->getActiveTheme()->getPath() . '/images/';
+  $variables['county_catalog_enabled'] = \Drupal::moduleHandler()->moduleExists('laikipia_foundation');
+  // Catalogs supply their own translated heading alongside the language links.
+  if (str_starts_with(\Drupal::routeMatch()->getRouteName() ?? '', 'laikipia_foundation.')) {
+    foreach (\Drupal\Core\Render\Element::children($variables['page']['content']) as $key) {
+      if (($variables['page']['content'][$key]['#plugin_id'] ?? '') === 'page_title_block') {
+        unset($variables['page']['content'][$key]);
+      }
+    }
+  }
 }
 
 /**
