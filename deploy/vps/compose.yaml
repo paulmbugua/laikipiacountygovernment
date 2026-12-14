@@ -38,9 +38,12 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:2026.10.0
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run d7dc46ca-5020-49bb-8f00-4fff462642f8
     depends_on:
       - web
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - ./cloudflared/credentials.json:/etc/cloudflared/credentials.json:ro
 
 volumes:
   database_data:

@@ -50,3 +50,6 @@ drupack
 drupack.exe
 /.editorconfig
 /.gitattributes
+
+# Deployment secrets.
+/deploy/vps/cloudflared/credentials.json

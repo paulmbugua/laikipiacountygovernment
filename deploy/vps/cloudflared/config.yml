@@ -1,0 +1,9 @@
+tunnel: d7dc46ca-5020-49bb-8f00-4fff462642f8
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: laikipiacountygovernment.co.ke
+    service: http://web:80
+  - hostname: admin.laikipiacountygovernment.co.ke
+    service: http://web:80
+  - service: http_status:404
