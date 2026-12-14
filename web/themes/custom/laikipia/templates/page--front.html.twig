@@ -1,0 +1,96 @@
+{% extends "@laikipia/page.html.twig" %}
+
+{% block main %}
+  {{ attach_library('laikipia/directory') }}
+  {% set county = 'https://laikipia.go.ke' %}
+  {% set services = [
+    {title: 'Payments and permits'|t, description: 'Open LaikipiaPay for county payments and licensing.'|t, url: 'https://laikipiapay.com/', category: 'Online services'|t},
+    {title: 'Business support'|t, description: 'Find information about the Laikipia Enterprise Fund.'|t, url: county ~ '/department/enterprise-fund/', category: 'Enterprise'|t},
+    {title: 'Public participation'|t, description: 'Find county consultations and participation opportunities.'|t, url: county ~ '/participation/', category: 'Community'|t},
+    {title: 'Jobs and vacancies'|t, description: 'Check county job notices and application details.'|t, url: county ~ '/jobs/', category: 'Employment'|t},
+    {title: 'Health services'|t, description: 'Find information from Laikipia Health Service.'|t, url: county ~ '/department/department-of-health/', category: 'Healthcare'|t},
+    {title: 'Contact the county'|t, description: 'Find the right office for questions and feedback.'|t, url: county ~ '/contact-laikipia-county/', category: 'Help and enquiries'|t}
+  ] %}
+  {% set departments = [
+    ['Laikipia Health Service'|t, 'department-of-health'],
+    ['Lands, Infrastructure, Urban Development and Energy'|t, 'roads-public-works-lands-energy'],
+    ['Trade, Enterprise and Cooperative Development'|t, 'trade-tourism-creative-economy-co-operatives'],
+    ['Water, Climate Change, Environment, Natural Resources, Tourism and Wildlife'|t, 'water-environment-natural-resources-and-climate-change'],
+    ['Administration, Devolution, County Coordination, ICT and Public Service Management'|t, 'county-administration-co-ordination-public-service-public-participation-ict-and-e-governance'],
+    ['Agriculture, Irrigation, Livestock and Fisheries'|t, 'agriculture-livestock-and-fisheries'],
+    ['Education, Gender, Sports, Youth and Social Services'|t, 'education-sports-youth-social-services'],
+    ['Finance, County Treasury and Economic Planning'|t, 'finance-county-planning-and-development']
+  ] %}
+  {% set resources = [
+    {title: 'Tenders and procurement'|t, description: 'Find county tender notices and bidding documents.'|t, url: county ~ '/tenders/'},
+    {title: 'Development projects'|t, description: 'Explore county projects and their progress.'|t, url: 'https://projects.laikipia.go.ke/'},
+    {title: 'Documents and publications'|t, description: 'Find county plans, reports, budgets and public documents.'|t, url: county ~ '/documents/'},
+    {title: 'News and notices'|t, description: 'Read announcements and updates from the county.'|t, url: county ~ '/category/news/'}
+  ] %}
+
+  {{ page.highlighted }}
+  <section class="portal-hero" aria-labelledby="hero-title">
+    <img class="hero-photo" src="{{ county_assets }}laikipia-plateau.jpg" width="2220" height="1400" fetchpriority="high" alt="">
+    <div class="portal-wrap hero-inner">
+      <p class="hero-kicker">{{ 'County Government of Laikipia'|t }}</p>
+      <h1 id="hero-title">{{ 'County services and information'|t }}</h1>
+      <p>{{ 'Pay county fees, find the right department, and keep up with tenders, projects and public notices.'|t }}</p>
+      <div class="hero-actions">
+        <a class="portal-button portal-button--gold" href="#services">{{ 'Find a service'|t }}</a>
+        <a class="portal-button portal-button--light" href="https://laikipiapay.com/">{{ 'Open LaikipiaPay'|t }}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-section" id="services" aria-labelledby="services-title" data-service-directory>
+    <div class="portal-wrap">
+      <div class="section-head">
+        <div>
+          <h2 id="services-title">{{ 'Citizen services'|t }}</h2>
+          <p>{{ 'Find county services and where to access them.'|t }}</p>
+        </div>
+        <div class="service-search" hidden data-service-search>
+          <label for="service-filter">{{ 'Search services'|t }}</label>
+          <input id="service-filter" type="search" placeholder="{{ 'e.g. permits or jobs'|t }}" aria-controls="service-results">
+        </div>
+      </div>
+      <div class="service-grid" id="service-results">
+        {% for service in services %}
+          <article class="service-card" data-service-card>
+            <p class="service-category">{{ service.category }}</p>
+            <h3><a href="{{ service.url }}">{{ service.title }}</a></h3>
+            <p>{{ service.description }}</p>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="search-empty" hidden data-service-empty role="status">{{ 'No services match your search. Try a different term.'|t }}</p>
+    </div>
+  </section>
+
+  <section class="portal-section portal-section--tint" id="departments" aria-labelledby="departments-title">
+    <div class="portal-wrap">
+      <div class="section-head">
+        <div><h2 id="departments-title">{{ 'County departments'|t }}</h2><p>{{ 'Find the department responsible for the service or information you need.'|t }}</p></div>
+      </div>
+      <ul class="department-grid">
+        {% for department in departments %}
+          <li><a href="{{ county }}/department/{{ department[1] }}/">{{ department[0] }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="portal-section" id="public-information" aria-labelledby="information-title">
+    <div class="portal-wrap">
+      <div class="section-head"><div><h2 id="information-title">{{ 'Public information'|t }}</h2><p>{{ 'Find the county’s published records, opportunities and updates.'|t }}</p></div></div>
+      <div class="resource-grid">
+        {% for resource in resources %}
+          <article class="resource-card">
+            <h3><a href="{{ resource.url }}">{{ resource.title }}</a></h3>
+            <p>{{ resource.description }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

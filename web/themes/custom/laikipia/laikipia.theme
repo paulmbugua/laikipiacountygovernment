@@ -6,8 +6,21 @@
  */
 
 /**
- * Implements hook_preprocess_html().
+ * Exposes the local crest and photograph to page templates.
  */
-function laikipia_preprocess_html(array &$variables): void {
-  $variables['attributes']['class'][] = 'laikipia-site';
+function laikipia_preprocess_page(array &$variables): void {
+  $variables['county_assets'] = base_path() . \Drupal::theme()->getActiveTheme()->getPath() . '/images/';
+}
+
+/**
+ * Replaces Drupal's default favicon with the county crest.
+ */
+function laikipia_page_attachments_alter(array &$attachments): void {
+  $links = &$attachments['#attached']['html_head_link'];
+  $links = array_values(array_filter($links ?? [], static fn ($link) => !in_array($link[0]['rel'] ?? '', ['icon', 'shortcut icon'], TRUE)));
+  $links[] = [[
+    'rel' => 'icon',
+    'type' => 'image/png',
+    'href' => base_path() . \Drupal::theme()->getActiveTheme()->getPath() . '/images/laikipia-crest.png',
+  ], FALSE];
 }

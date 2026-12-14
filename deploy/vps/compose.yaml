@@ -17,7 +17,7 @@ services:
       retries: 12
 
   web:
-    image: laikipiacountygovernment/web:drush
+    image: laikipiacountygovernment/web:portal
     build:
       context: ../..
       dockerfile: deploy/vps/Dockerfile

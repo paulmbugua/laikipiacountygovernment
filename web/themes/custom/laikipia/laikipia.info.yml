@@ -2,7 +2,7 @@ name: Laikipia
 type: theme
 description: 'Accessible, responsive visual foundation for the Laikipia County Government portal.'
 core_version_requirement: ^11
-base theme: olivero
+base theme: false
 libraries:
   - laikipia/global
 regions:

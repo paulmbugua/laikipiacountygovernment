@@ -2,3 +2,9 @@ global:
   css:
     theme:
       css/style.css: {}
+directory:
+  js:
+    js/directory.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

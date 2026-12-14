@@ -1,51 +1,49 @@
-<a class="skip-link" href="#main-content">Skip to main content</a>
-
-{% if page.utility %}
-  <div class="utility-bar">
-    <div class="container">{{ page.utility }}</div>
+{% set home = path('<front>') %}
+<a class="skip-link" href="#main-content">{{ 'Skip to main content'|t }}</a>
+<div class="utility-bar">
+  <div class="portal-wrap utility-inner">
+    <span>{{ 'County Government of Laikipia'|t }}</span>
+    <a href="https://laikipia.go.ke/emergency-contacts/">{{ 'Emergency contacts'|t }}</a>
   </div>
-{% endif %}
-
-<header class="site-header" role="banner">
-  <div class="container header-inner">
-    <div class="brand-lockup">
-      <a href="{{ path('<front>') }}" rel="home" class="brand-link">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <span>
-          <span class="brand-kicker">County Government of</span>
-          <span class="brand-name">Laikipia</span>
-        </span>
-      </a>
-    </div>
-    {% if page.header %}
-      <div class="header-actions">{{ page.header }}</div>
-    {% endif %}
-  </div>
-  {% if page.primary_menu %}
-    <nav class="primary-nav" aria-label="Primary navigation">
-      <div class="container">{{ page.primary_menu }}</div>
+</div>
+<header class="site-header">
+  <div class="portal-wrap header-inner">
+    <a class="brand-link" href="{{ home }}" rel="home">
+      <img src="{{ county_assets }}laikipia-crest.png" width="64" height="64" alt="">
+      <span><strong>{{ 'Laikipia County'|t }}</strong><small>{{ 'Citizen services portal'|t }}</small></span>
+    </a>
+    <nav class="primary-nav" aria-label="{{ 'Primary navigation'|t }}">
+      <a href="{{ home }}#services">{{ 'Services'|t }}</a>
+      <a href="{{ home }}#departments">{{ 'Departments'|t }}</a>
+      <a href="{{ home }}#public-information">{{ 'Public information'|t }}</a>
+      <a href="{{ home }}#contact">{{ 'Contact'|t }}</a>
     </nav>
-  {% endif %}
-</header>
-
-<main id="main-content" class="site-main" role="main">
-  {% if page.highlighted %}
-    <div class="container highlighted">{{ page.highlighted }}</div>
-  {% endif %}
-  <div class="container content-layout">
-    <div class="content-column">{{ page.content }}</div>
-    {% if page.sidebar_first %}
-      <aside class="sidebar" aria-label="Related information">{{ page.sidebar_first }}</aside>
-    {% endif %}
   </div>
-</main>
-
-<footer class="site-footer" role="contentinfo">
-  <div class="container footer-grid">
-    <div>
-      <p class="footer-title">County Government of Laikipia</p>
-      <p class="footer-note">Building a prosperous, inclusive and sustainable Laikipia.</p>
+</header>
+<main id="main-content" class="site-main">
+  {% block main %}
+    <div class="portal-wrap interior">
+      {{ page.highlighted }}
+      {{ page.content }}
+      {% if page.sidebar_first %}<aside aria-label="{{ 'Related information'|t }}">{{ page.sidebar_first }}</aside>{% endif %}
     </div>
-    {% if page.footer %}{{ page.footer }}{% endif %}
+  {% endblock %}
+</main>
+<footer class="site-footer" id="contact">
+  <div class="portal-wrap footer-grid">
+    <div class="footer-brand">
+      <img src="{{ county_assets }}laikipia-crest.png" width="70" height="70" alt="">
+      <div><strong>{{ 'County Government of Laikipia'|t }}</strong><br>{{ 'Rumuruti, Kenya'|t }}</div>
+    </div>
+    <div>
+      <h2>{{ 'Get in touch'|t }}</h2>
+      <a href="mailto:info@laikipia.go.ke">info@laikipia.go.ke</a>
+      <a href="https://laikipia.go.ke/contact-laikipia-county/">{{ 'County contact directory'|t }}</a>
+    </div>
+    <div>
+      <h2>{{ 'More information'|t }}</h2>
+      <a href="https://laikipia.go.ke/">{{ 'County website'|t }}</a>
+      <a href="https://laikipia.go.ke/participation/">{{ 'Public participation'|t }}</a>
+    </div>
   </div>
 </footer>
