@@ -28,11 +28,10 @@
         "drupal/core-vendor-hardening": "^11.5",
         "drupal/drupal_cms_installer": "^2",
         "drupal/site_template_helper": "^2",
-        "internal/dload": "^1.17"
-    },
-    "require-dev": {
+        "internal/dload": "^1.17",
         "drush/drush": "^13.7"
     },
+    "require-dev": {},
     "conflict": {
         "drupal/drupal": "*"
     },

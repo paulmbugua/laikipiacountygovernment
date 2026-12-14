@@ -62,6 +62,9 @@ package-lock.json
 drupack
 drupack.exe
 
+# Drupal Composer scaffold requires the project ignore file during image build.
+!.gitignore
+
 # ###
 # Every pattern below is compatible with .dockerignore, because this file is automatically
 # appended to .dockerignore by the scaffold configuration in `composer.json`.

@@ -16,21 +16,14 @@ RUN apk add --no-cache \
     && docker-php-ext-install -j"$(nproc)" gd
 
 COPY composer.json composer.lock ./
+COPY . .
 RUN composer install \
-    --no-dev \
     --prefer-dist \
     --no-interaction \
     --no-progress \
     --no-scripts \
-    --optimize-autoloader
-
-COPY . .
-RUN composer install \
-    --no-dev \
-    --prefer-dist \
-    --no-interaction \
-    --no-progress \
-    --optimize-autoloader
+    --optimize-autoloader \
+    --no-plugins
 
 FROM drupal:11-apache
 

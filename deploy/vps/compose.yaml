@@ -17,6 +17,7 @@ services:
       retries: 12
 
   web:
+    image: laikipiacountygovernment/web:drush
     build:
       context: ../..
       dockerfile: deploy/vps/Dockerfile
@@ -46,4 +47,11 @@ volumes:
   public_files:
   private_files:
   config_sync:
+
+networks:
+  default:
+    name: laikipia_network
+    ipam:
+      config:
+        - subnet: 10.254.244.0/24
 
